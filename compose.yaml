@@ -1,0 +1,40 @@
+# Runs Hush against a fake AWS (Moto), with the same limits as the platform's Helm chart.
+# To run it with no AWS at all, use `go run .` instead.
+
+x-fake-aws: &fake-aws
+  AWS_ENDPOINT_URL: http://aws:5000
+  AWS_REGION: eu-west-2
+  AWS_DEFAULT_REGION: eu-west-2
+  AWS_ACCESS_KEY_ID: local
+  AWS_SECRET_ACCESS_KEY: local
+
+services:
+  app:
+    build: .
+    environment: *fake-aws
+    ports: ["127.0.0.1:8080:8080"]
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    cpus: 0.25
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+
+  aws:
+    image: motoserver/moto:5.2.7
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/moto-api/')"]
+      interval: 1s
+      retries: 30
+
+  setup:
+    image: motoserver/moto:5.2.7
+    entrypoint: ["python", "/local/setup.py"]
+    environment: *fake-aws
+    volumes: ["./local:/local:ro"]
+    depends_on:
+      aws:
+        condition: service_healthy

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hush: postcards only one person can read</title>
+  <meta name="description" content="Write a postcard. It is locked before it leaves your browser, and the picture is drawn from the locked message.">
+  <link rel="icon" href="/static/icon.svg">
+  <link rel="preload" href="/static/fonts/dela.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" type="module"></script>
+</head>
+<body>
+  <main class="hero" id="hero">
+    <div class="scene" id="scene" aria-hidden="true"></div>
+
+    <header class="top">
+      <a class="mark" href="/">Hush</a>
+      <div class="designs" id="designs" role="radiogroup" aria-label="Pick a design"></div>
+    </header>
+
+    <h1 class="sr" id="heading">Send a postcard only one person can read</h1>
+
+    <div class="desk" id="desk">
+      <form id="form" novalidate>
+        <div class="flip" id="flip">
+          <div class="card" id="card">
+            <div class="side back">
+              <label class="sr" for="message">Your message</label>
+              <textarea id="message" maxlength="180" placeholder="Write something secret"></textarea>
+              <div class="address">
+                <div class="stamp"><img id="stamp" alt=""><span class="postmark" id="postmark" aria-hidden="true"><b>HUSH</b><i id="postday"></i></span></div>
+                <label><span>To</span><input id="to" maxlength="28" autocomplete="off"></label>
+                <label><span>From</span><input id="from" maxlength="28" autocomplete="off"></label>
+                <p class="street" id="street"></p>
+              </div>
+              <div class="rubber" id="rubber" hidden>Declined</div>
+            </div>
+            <div class="side front"><img id="front" alt=""></div>
+          </div>
+        </div>
+
+        <div class="till" id="till">
+          <div class="till-row">
+            <button class="link" type="button" id="muse">Write it for me</button>
+            <span class="count" id="count">180 left</span>
+          </div>
+          <div class="till-row">
+            <fieldset class="pay">
+              <legend class="sr">Pay with pretend money</legend>
+              <label><input type="radio" name="method" value="good" checked><span>Working card</span></label>
+              <label><input type="radio" name="method" value="empty"><span>Empty card</span></label>
+            </fieldset>
+            <button class="send" type="submit" id="send">Send it</button>
+          </div>
+          <p class="problem" id="problem" role="alert"></p>
+        </div>
+      </form>
+
+      <section class="track" id="track" hidden aria-live="polite">
+        <ol id="steps">
+          <li data-step="locked"><b>Locked</b><span></span></li>
+          <li data-step="paid"><b>Payment</b><span></span></li>
+          <li data-step="printed"><b>Printing</b><span></span></li>
+          <li data-step="moving"><b>Delivery</b><span></span></li>
+        </ol>
+        <p class="news" id="news"></p>
+        <div class="after" id="after" hidden></div>
+      </section>
+    </div>
+
+    <section class="reading" id="reading" hidden>
+      <div class="reader" id="reader">
+        <div class="reader-in" id="reader-in">
+          <img id="read-front" alt="">
+          <div class="side back" id="read-back">
+            <p class="words noise" id="read-message"></p>
+            <div class="address">
+              <div class="stamp"><img id="read-stamp" alt=""></div>
+              <div class="line"><span>To</span><b id="read-to"></b></div>
+              <div class="line"><span>From</span><b id="read-from"></b></div>
+              <p class="street" id="read-print"></p>
+            </div>
+            <div class="rubber" id="read-rubber" hidden>Refused</div>
+          </div>
+        </div>
+      </div>
+      <div class="after">
+        <button class="send" type="button" id="turn">Turn it over</button>
+        <button class="ghost" type="button" id="tamper">Tamper with it</button>
+        <button class="ghost" type="button" id="save">Save the locked card</button>
+        <a class="ghost" href="/">Send your own</a>
+      </div>
+    </section>
+
+    <p class="facts" id="facts"></p>
+  </main>
+
+  <section class="office" id="office">
+    <div class="office-head">
+      <h2>The sorting office</h2>
+      <p>Every postcard goes through one queue. Close a counter and the post waits there. Open it again and it catches up, with nothing lost.</p>
+      <button class="send" type="button" id="rush">Drop off a sack of 20</button>
+    </div>
+
+    <div class="belt" id="belt">
+      <div class="belt-say"><strong id="waiting">0</strong> <span id="waiting-word">jobs on the queue</span></div>
+      <div class="belt-run" aria-hidden="true"></div>
+      <div class="belt-courier" data-service="courier">
+        <div><b>Courier</b> <span class="state"></span></div>
+        <button class="ghost small" type="button" data-close="courier">Stop for 20 seconds</button>
+      </div>
+    </div>
+
+    <div class="shelves">
+      <section class="shelf" data-service="payments" data-shelf="posted">
+        <h3>Payments</h3><p class="state"></p>
+        <div class="slots"></div>
+        <button class="ghost small" type="button" data-close="payments">Close for 20 seconds</button>
+      </section>
+      <section class="shelf" data-service="press" data-shelf="paid">
+        <h3>Print room</h3><p class="state"></p>
+        <div class="slots"></div>
+        <button class="ghost small" type="button" data-close="press">Close for 20 seconds</button>
+      </section>
+      <section class="shelf" data-shelf="printed">
+        <h3>On the way</h3><p class="state" id="moving-state"></p>
+        <div class="slots"></div>
+      </section>
+      <section class="shelf wide" data-shelf="delivered">
+        <h3>Delivered</h3><p class="state" id="delivered-state"></p>
+        <div class="slots"></div>
+      </section>
+    </div>
+    <p class="problem" id="office-problem" role="status"></p>
+  </section>
+
+  <section class="under">
+    <h2>What's underneath</h2>
+    <dl>
+      <div><dt>The lock</dt><dd>AES-256-GCM, in your browser. The key is in the part of the link that browsers never send, so we can't read your card.</dd></div>
+      <div><dt>The queue</dt><dd>Amazon SQS. Each step is a message. If a step keeps failing, the message moves to a dead letter queue.</dd></div>
+      <div><dt>The records</dt><dd>DynamoDB. One row per card and one per payment, so nobody is charged twice.</dd></div>
+      <div><dt>The prints</dt><dd>Amazon S3. Both sides of every card are drawn by the app and stored there.</dd></div>
+      <div><dt>The staff</dt><dd>Five Go services: gateway, orders, payments, press and courier.</dd></div>
+    </dl>
+    <p class="fine">All the money is pretend. <span id="environment"></span></p>
+  </section>
+</body>
+</html>
